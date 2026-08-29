@@ -6,7 +6,17 @@ import { ADJACENCY_PROFILES, BACKGROUND_LABELS } from "@/data/role-adjacency";
 const MODEL = "claude-sonnet-4-6";
 
 function getClient() {
-  return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  // Identity-linked API keys reject every request unless the caller names the
+  // workspace it is acting in. Standard keys must not receive the header at all,
+  // so only attach it when the env var is actually set.
+  const workspaceId = process.env.ANTHROPIC_WORKSPACE_ID;
+
+  return new Anthropic({
+    apiKey: process.env.ANTHROPIC_API_KEY,
+    ...(workspaceId
+      ? { defaultHeaders: { "anthropic-workspace-id": workspaceId } }
+      : {}),
+  });
 }
 
 // ── TYPES ─────────────────────────────────────────────────────────────────────
